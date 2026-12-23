@@ -1,37 +1,119 @@
-# Crimson Engine 1.0
+<div align="center">
 
-## Build
+# CRIMSON ENGINE
 
-Place the files in the following layout:
+### LET THE WORLD TURN CRIMSON.
 
+![Version](https://img.shields.io/badge/version-1.0-BF002D?style=for-the-badge)
+![Language](https://img.shields.io/badge/language-C-BF002D?style=for-the-badge)
+![Protocol](https://img.shields.io/badge/protocol-UCI-BF002D?style=for-the-badge)
+![SIMD](https://img.shields.io/badge/SIMD-AVX--512-BF002D?style=for-the-badge)
+
+**26.7 ns incremental evaluation · 1.718M search NPS**
+
+[Website](https://transfinited.lol) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [Getting-started](#getting-started)
+
+</div>
+
+---
+
+Crimson Engine is an experimental UCI chess engine written in C, combining classical search with neural position evaluation and a growing family of specialized neural networks.
+
+Speed is not an afterthought. It is part of the architecture.
+
+## Architecture
+
+| Module | Role | Status |
+| :--- | :--- | :--- |
+| **Solar Flare** | Lightweight incremental NNUE | Core evaluator |
+| **Final Destination** | LSTM-based move ordering | Experimental |
+| **Eternal Silence** | Transformer-based position evaluation | Research |
+| **Forbidden Path** | Tactical volatility prediction | Research |
+| **Event Horizon** | Neural search control | Planned |
+
+The core search uses alpha-beta techniques. Experimental neural components are intended to complement classical search rather than replace its tactical verification.
+
+## Benchmarks
+
+### Solar Flare — AVX-512
+
+Reported microbenchmark on Intel Core i5-11400F:
+
+| Operation | Latency |
+| :--- | ---: |
+| Incremental update (both perspectives) | **11.4 ns** |
+| Output layer | **15.3 ns** |
+| Update + output (sum) | **26.7 ns** |
+| Full accumulator refresh | 847.1 ns |
+
+The summed incremental latency corresponds to a theoretical rate of **37.45 million evaluations per second**, excluding search and other overhead. This is not search NPS.
+
+### Search performance
+
+Starting-position UCI search, reported development build:
+
+| Depth | Nodes | Time | NPS |
+| ---: | ---: | ---: | ---: |
+| 15 | 548,531 | 328 ms | 1,672,350 |
+| 17 | 1,617,782 | 953 ms | 1,697,567 |
+| 19 | 4,498,438 | 2,625 ms | 1,713,690 |
+| 20 | 7,099,394 | 4,141 ms | 1,714,415 |
+| 21 | 13,343,441 | 7,766 ms | **1,718,187** |
+
+```text
+info depth 21 seldepth 34 score cp 15 nodes 13343441 time 7766 nps 1718187
+bestmove e2e4
 ```
-main.c
-embedded.S
-Makefile
-build.bat
-Perfect2023.bin
-weights/
-    solar_flare.bin
-    final_destination.bin
+
+*At least it didn't play d4.*
+
+These are developer-reported measurements, not independently verified results or an Elo estimate. Performance varies with hardware, compiler, weights and search settings.
+
+## Getting started
+
+Use a compatible release binary and its matching network weights. Add the executable to a UCI-compatible chess GUI, or run it directly in a terminal:
+
+```text
+uci
+isready
+position startpos
+go movetime 10000
 ```
 
-With 64-bit MinGW-w64 GCC installed and on PATH, run `build.bat` or `mingw32-make` (GNU Make). On Linux, run `make` for a native Linux executable.
+Development benchmark commands:
 
-For a Windows executable cross-compiled from Linux:
-
-```sh
-make CC=x86_64-w64-mingw32-gcc TARGET=CrimsonEngine.exe
+```text
+nnubench
+bench
 ```
 
-Only the resulting executable is needed at runtime. The three original binary files are needed when building.
+### Building from source
 
-## UCI options
+Example GCC build from the directory containing `main.c`:
 
-- `SolarFlare`: enabled by default.
-- `FinalDestination`: enable to use the embedded root move-ordering network.
-- `OwnBook`: enable to use the embedded Polyglot book.
-- `BookFile`: defaults to `embedded`. A path to an external Polyglot book also works.
+```bash
+gcc -O3 -march=native -o CrimsonEngine main.c -lm
+```
 
-Valid external network files in the original locations take priority over the built-in ones. With no external files, the engine uses the embedded weights automatically.
+On Windows, use `CrimsonEngine.exe` as the output name. Native builds are intended for the CPU on which they are compiled; distribute portable builds separately. Keep matching network files available to the executable.
 
-The source can also be compiled without embedded data using `gcc -O3 main.c -o CrimsonEngine.exe -lm`. In that case the binary files must be available separately.
+## Roadmap
+
+- Improve evaluation accuracy without sacrificing incremental speed.
+- Refine neural move ordering and measure its contribution through controlled matches.
+- Investigate transformer evaluation and adaptive search control.
+- Expand reproducible benchmarks and independent strength testing.
+
+## License
+
+See the repository's `LICENSE` file for the applicable terms. Network weights and training datasets may have separate terms.
+
+---
+
+<div align="center">
+
+**CRIMSON ENGINE**
+
+*Let the world turn crimson.*
+
+</div>
